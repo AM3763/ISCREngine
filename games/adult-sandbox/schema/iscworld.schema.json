@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iscr.local/schema/iscworld.schema.json",
+  "title": "ISCR native world",
+  "description": "Stand-in schema for native .iscworld.json worlds used by the adult sandbox player. ISCREngine itself does not yet publish a world API in this repository.",
+  "type": "object",
+  "required": ["format", "schemaVersion", "rating", "minAge", "world", "player", "npcs"],
+  "properties": {
+    "format": { "const": "iscworld" },
+    "schemaVersion": { "const": 1 },
+    "title": { "type": "string" },
+    "rating": { "const": "18+" },
+    "minAge": { "type": "integer", "minimum": 18 },
+    "seed": { "type": "integer" },
+    "world": {
+      "type": "object",
+      "required": ["size", "spawn", "npcSpawns"],
+      "properties": {
+        "size": { "type": "number" },
+        "ground": { "type": "string" },
+        "props": { "type": "array" },
+        "spawn": {
+          "type": "object",
+          "properties": {
+            "x": { "type": "number" },
+            "y": { "type": "number" },
+            "z": { "type": "number" }
+          }
+        },
+        "npcSpawns": { "type": "array" }
+      }
+    },
+    "player": { "$ref": "#/$defs/adultCharacter" },
+    "npcs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/adultCharacter" }
+    }
+  },
+  "$defs": {
+    "adultCharacter": {
+      "type": "object",
+      "required": ["name", "age", "sex", "face", "body", "genitals"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "age": { "type": "integer", "minimum": 18, "maximum": 80 },
+        "adult": { "const": true },
+        "sex": { "enum": ["female", "male"] },
+        "face": { "type": "object" },
+        "body": {
+          "type": "object",
+          "required": ["height_cm"],
+          "properties": {
+            "height_cm": { "type": "number", "minimum": 150, "maximum": 205 }
+          }
+        },
+        "genitals": { "type": "object" },
+        "outfit": { "type": "object" }
+      }
+    }
+  }
+}

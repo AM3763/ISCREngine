@@ -1,0 +1,12 @@
+# Godot
+**/.godot/
+**/.import/
+*.translation
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local generated worlds
+**/user/
+*.iscworld.json.bak

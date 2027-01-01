@@ -1,0 +1,79 @@
+{
+	"format": "iscworld",
+	"schemaVersion": 1,
+	"title": "Adult Sandbox Yard",
+	"rating": "18+",
+	"minAge": 18,
+	"seed": 1,
+	"world": {
+		"size": 48,
+		"ground": "meadow",
+		"props": [],
+		"spawn": {"x": 0.0, "y": 0.0, "z": 0.0},
+		"npcSpawns": [{"id": "npc_0", "x": 3.0, "z": 2.0}]
+	},
+	"player": {
+		"id": "player",
+		"name": "Avery",
+		"age": 24,
+		"adult": true,
+		"sex": "female",
+		"face": {
+			"skin": "#e0b394",
+			"eye_shape": "almond",
+			"eye_color": "#3f6b4a",
+			"brow": "soft",
+			"mouth": "smile",
+			"hair_style": "long",
+			"hair_color": "#2c1a12",
+			"face_width": 0.5,
+			"jaw": 0.55
+		},
+		"body": {
+			"height_cm": 166.0,
+			"build": 0.5,
+			"shoulders": 0.42,
+			"waist": 0.4,
+			"hips": 0.58,
+			"muscle": 0.35,
+			"breast_size": 0.55
+		},
+		"genitals": {"kind": "vulva", "size": 0.45, "label": "adult vulva"},
+		"outfit": {"top": "#3c4d72", "bottom": "#2b2d36", "nude_preview": false}
+	},
+	"npcs": [
+		{
+			"id": "npc_0",
+			"name": "Rowan",
+			"age": 29,
+			"adult": true,
+			"sex": "male",
+			"face": {
+				"skin": "#c6865a",
+				"eye_shape": "narrow",
+				"eye_color": "#3d5c86",
+				"brow": "soft",
+				"mouth": "calm",
+				"hair_style": "short",
+				"hair_color": "#1b120e",
+				"face_width": 0.52,
+				"jaw": 0.7
+			},
+			"body": {
+				"height_cm": 180.0,
+				"build": 0.55,
+				"shoulders": 0.62,
+				"waist": 0.5,
+				"hips": 0.46,
+				"muscle": 0.5,
+				"breast_size": 0.0
+			},
+			"genitals": {"kind": "penis", "length": 0.5, "girth": 0.45, "label": "adult penis"},
+			"outfit": {"top": "#2f5d50", "bottom": "#2b2d36", "nude_preview": false}
+		}
+	],
+	"npcSettings": {
+		"count": 1,
+		"sex_mode": "male"
+	}
+}

@@ -14,3 +14,12 @@ ISCREngine создан для тех, кто хочет творить и иг�
 * **Движок:** Godot + C#.
 * **Формат:** .iscr
 * **Язык логики:** Lua.
+
+### Player game
+The player-facing 18+ sandbox lives in `games/adult-sandbox`. It loads native `.iscworld.json` worlds.
+
+```bash
+godot --path games/adult-sandbox
+```
+
+See `games/adult-sandbox/README.md` and `LEGAL.md`.
