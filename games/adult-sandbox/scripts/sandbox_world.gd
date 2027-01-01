@@ -9,8 +9,11 @@ var player_body: CharacterBody3D
 var camera: Camera3D
 var yaw: float = 0.0
 var inspect_label: Label
+var inspect_panel: ColorRect
+var inspect_details: Label
 var hud: CanvasLayer
 var characters_by_node: Dictionary = {}
+var jump_queued: bool = false
 
 
 func load_world(data: Dictionary) -> void:
@@ -86,6 +89,7 @@ func _spawn_props() -> void:
 			crown.position.y = 1.6 * s
 			crown.material_override = BodyBuilder._mat(Color("2f6a38"))
 			node.add_child(crown)
+			node.add_child(_static_cylinder(0.22 * s, 1.4 * s, 0.7 * s))
 		else:
 			var rock := MeshInstance3D.new()
 			var rm := SphereMesh.new()
@@ -95,6 +99,7 @@ func _spawn_props() -> void:
 			rock.position.y = 0.18 * s
 			rock.material_override = BodyBuilder._mat(Color("7a7d82"))
 			node.add_child(rock)
+			node.add_child(_static_cylinder(0.32 * s, 0.45 * s, 0.2 * s))
 		add_child(node)
 
 
@@ -102,6 +107,7 @@ func _spawn_player() -> void:
 	var player := CharacterData.from_dict(world_data.get("player", {}))
 	player_body = CharacterBody3D.new()
 	player_body.name = "Player"
+	player_body.floor_snap_length = 0.2
 	var spawn: Dictionary = world_data.get("world", {}).get("spawn", {})
 	player_body.position = Vector3(float(spawn.get("x", 0.0)), 0.05, float(spawn.get("z", 0.0)))
 	var shape := CollisionShape3D.new()
@@ -155,7 +161,7 @@ func _build_hud() -> void:
 	hud.add_child(panel)
 	var info := Label.new()
 	var player := CharacterData.from_dict(world_data.get("player", {}))
-	info.text = "18+ sandbox   |   %s   |   WASD move, mouse look, click NPC to inspect, Esc menu" % player.summary_line()
+	info.text = "18+ sandbox   |   %s   |   WASD move, mouse look, Space jump, E / click inspect, Esc menu" % player.summary_line()
 	info.position = Vector2(16, 18)
 	info.add_theme_font_size_override("font_size", 16)
 	hud.add_child(info)
@@ -164,6 +170,19 @@ func _build_hud() -> void:
 	inspect_label.add_theme_font_size_override("font_size", 16)
 	inspect_label.text = "Adult NPCs: %d" % world_data.get("npcs", []).size()
 	hud.add_child(inspect_label)
+
+	inspect_panel = ColorRect.new()
+	inspect_panel.color = Color(0.08, 0.07, 0.1, 0.82)
+	inspect_panel.position = Vector2(900, 80)
+	inspect_panel.size = Vector2(360, 220)
+	inspect_panel.visible = false
+	hud.add_child(inspect_panel)
+	inspect_details = Label.new()
+	inspect_details.position = Vector2(16, 16)
+	inspect_details.size = Vector2(328, 188)
+	inspect_details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	inspect_details.add_theme_font_size_override("font_size", 16)
+	inspect_panel.add_child(inspect_details)
 
 
 func _physics_process(delta: float) -> void:
@@ -183,24 +202,48 @@ func _physics_process(delta: float) -> void:
 	var direction := basis_yaw * input_dir
 	player_body.velocity.x = direction.x * 5.0
 	player_body.velocity.z = direction.z * 5.0
-	player_body.velocity.y = 0.0
+	if not player_body.is_on_floor():
+		player_body.velocity.y -= 18.0 * delta
+	elif jump_queued:
+		player_body.velocity.y = 6.2
+		jump_queued = false
+	else:
+		player_body.velocity.y = 0.0
 	player_body.move_and_slide()
+	if direction.length() > 0.1:
+		player_body.rotation.y = atan2(direction.x, direction.z)
+	var limit := float(world_data.get("world", {}).get("size", 48)) * 0.46
+	player_body.position.x = clampf(player_body.position.x, -limit, limit)
+	player_body.position.z = clampf(player_body.position.z, -limit, limit)
 	var cam_offset := basis_yaw * Vector3(0, 2.4, 4.6)
 	camera.global_position = player_body.global_position + cam_offset
 	camera.look_at_from_position(camera.global_position, player_body.global_position + Vector3(0, 1.4, 0), Vector3.UP)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseMotion:
 		yaw -= event.relative.x * 0.005
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		else:
-			_try_inspect()
+		_try_inspect()
+	if event is InputEventKey and event.pressed and event.keycode == KEY_SPACE:
+		jump_queued = true
+	if event is InputEventKey and event.pressed and event.keycode == KEY_E:
+		_inspect_nearest()
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		exit_requested.emit()
+
+
+func _static_cylinder(radius: float, height: float, y: float) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = radius
+	cyl.height = height
+	shape.shape = cyl
+	shape.position.y = y
+	body.add_child(shape)
+	return body
 
 
 func _nameplate(text: String, height: float = 1.95) -> Label3D:
@@ -223,6 +266,40 @@ func _try_inspect() -> void:
 		return
 	var collider = hit.get("collider")
 	if collider and collider.has_meta("character"):
-		var character: CharacterData = collider.get_meta("character")
-		inspect_label.text = "Inspect: %s  genitals: %s" % [character.summary_line(), str(character.genitals.get("label", "adult"))]
-		inspect_requested.emit(character)
+		_show_inspect(collider.get_meta("character"))
+
+
+func _inspect_nearest() -> void:
+	if player_body == null:
+		return
+	var best: CharacterData = null
+	var best_dist := 4.0
+	for node in characters_by_node.keys():
+		if node == player_body or not is_instance_valid(node):
+			continue
+		var dist: float = player_body.global_position.distance_to(node.global_position)
+		if dist < best_dist:
+			best_dist = dist
+			best = characters_by_node[node]
+	if best:
+		_show_inspect(best)
+
+
+func _show_inspect(character: CharacterData) -> void:
+	character.sanitize()
+	var anatomy := str(character.genitals.get("label", "adult"))
+	if character.sex == "female":
+		anatomy += "  size %.2f  breasts %.2f" % [float(character.genitals.get("size", 0.0)), float(character.body.get("breast_size", 0.0))]
+	else:
+		anatomy += "  length %.2f  girth %.2f" % [float(character.genitals.get("length", 0.0)), float(character.genitals.get("girth", 0.0))]
+	inspect_label.text = "Inspect: %s" % character.summary_line()
+	inspect_details.text = "%s\nAge %d (18+)\nSex %s\nHeight %.0f cm\nBuild %.2f\n%s" % [
+		character.display_name,
+		character.age,
+		character.sex,
+		float(character.body.get("height_cm", 170.0)),
+		float(character.body.get("build", 0.5)),
+		anatomy
+	]
+	inspect_panel.visible = true
+	inspect_requested.emit(character)

@@ -12,6 +12,8 @@ func _init() -> void:
 	_test_sex_filter()
 	_test_world_roundtrip()
 	_test_forbidden_language()
+	_test_starter_world()
+	_test_rejects_underage_world()
 	if failed == 0:
 		print("ALL TESTS PASSED")
 		quit(0)
@@ -102,6 +104,29 @@ func _test_world_roundtrip() -> void:
 	_ok(not loaded.is_empty(), "load world")
 	_ok(loaded.get("npcs", []).size() == 3, "roundtrip npc count")
 	_ok(str(loaded.get("format", "")) == "iscworld", "native format")
+
+
+func _test_starter_world() -> void:
+	var world := WorldIO.load_world("res://worlds/starter.iscworld.json")
+	_ok(not world.is_empty(), "starter world loads")
+	_ok(int(world.get("minAge", 0)) >= 18, "starter minAge 18")
+	_ok(int(world.get("player", {}).get("age", 0)) >= 18, "starter player adult")
+
+
+func _test_rejects_underage_world() -> void:
+	var player := CharacterData.create_default()
+	var world := WorldGenerator.generate(player, {"count": 2, "sex_mode": "mixed"}, 3)
+	world["player"]["age"] = 16
+	var errors := WorldIO.validate(world)
+	_ok(not errors.is_empty(), "underage world rejected")
+	world["player"]["age"] = 24
+	world["npcs"][0]["age"] = 15
+	errors = WorldIO.validate(world)
+	_ok(not errors.is_empty(), "underage npc rejected")
+	world["npcs"][0]["age"] = 22
+	world["npcs"][0]["body"]["height_cm"] = 120.0
+	errors = WorldIO.validate(world)
+	_ok(not errors.is_empty(), "child-height npc rejected")
 
 
 func _test_forbidden_language() -> void:

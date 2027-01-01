@@ -19,7 +19,11 @@ From the repository root.
 3. Set NPC count, sex mix, and approximate sizes.
 4. Generate the world and walk among the adult NPCs.
 
-WASD to move, mouse to look, click an NPC to inspect, Esc to return to the menu.
+WASD to move, mouse to look, Space to jump, E or click to inspect an adult NPC, Esc to return to the menu.
+
+The menu can also load the last generated world or the bundled starter `.iscworld.json`.
+
+This repository does not yet contain the ISCREngine runtime, studio, Lua host, or a published world API. The sandbox player loads native `.iscworld.json` directly. Schema: `schema/iscworld.schema.json`.
 
 ## Age rules
 

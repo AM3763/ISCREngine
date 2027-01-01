@@ -79,11 +79,20 @@ func _show_menu() -> void:
 	play.disabled = not GameState.confirmed_adult
 	confirm.toggled.connect(func(v): play.disabled = not v)
 
-	_button(bg, "Quit", Vector2(42, 316), Vector2(220, 44), func(): get_tree().quit())
+	var load_last := _button(bg, "Load last world", Vector2(42, 316), Vector2(220, 44), _on_load_last)
+	load_last.disabled = not GameState.confirmed_adult or WorldIO.load_world(GameState.last_world_path).is_empty()
+	var load_starter := _button(bg, "Load starter world", Vector2(42, 370), Vector2(220, 44), _on_load_starter)
+	load_starter.disabled = not GameState.confirmed_adult
+	confirm.toggled.connect(func(v):
+		load_last.disabled = not v or WorldIO.load_world(GameState.last_world_path).is_empty()
+		load_starter.disabled = not v
+	)
+
+	_button(bg, "Quit", Vector2(42, 424), Vector2(220, 44), func(): get_tree().quit())
 
 	var note := Label.new()
-	note.text = "Play opens the adult character creator, then NPC generation, then a generated sandbox."
-	note.position = Vector2(42, 390)
+	note.text = "Play opens the adult character creator, then NPC generation, then a generated sandbox.\nWorlds save as native .iscworld.json. This repo has no ISCREngine runtime API yet, so the player loads that format directly."
+	note.position = Vector2(42, 490)
 	note.add_theme_color_override("font_color", Color("9d927c"))
 	bg.add_child(note)
 
@@ -92,6 +101,27 @@ func _on_play() -> void:
 	if not GameState.confirmed_adult:
 		return
 	_show_creator()
+
+
+func _on_load_last() -> void:
+	if not GameState.confirmed_adult:
+		return
+	var world := WorldIO.load_world(GameState.last_world_path)
+	if world.is_empty():
+		return
+	GameState.current_world = world
+	_show_world()
+
+
+func _on_load_starter() -> void:
+	if not GameState.confirmed_adult:
+		return
+	var world := WorldIO.load_world("res://worlds/starter.iscworld.json")
+	if world.is_empty():
+		push_error("Starter world failed 18+ validation.")
+		return
+	GameState.current_world = world
+	_show_world()
 
 
 func _show_creator() -> void:

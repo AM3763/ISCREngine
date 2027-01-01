@@ -4,7 +4,7 @@ ISCREngine and the player-facing games in this repository are original software.
 
 ## Native format
 
-Worlds use the native `.iscworld.json` format only. This repository does not include converters for third-party place formats, foreign asset CDN fetchers, or resolvers for third-party asset IDs.
+Worlds use the native `.iscworld.json` format only. This repository does not include converters for third-party place formats, foreign asset CDN fetchers, or resolvers for third-party asset IDs. Until ISCREngine publishes a world API, the adult sandbox player documents a stand-in schema at `games/adult-sandbox/schema/iscworld.schema.json`.
 
 ## Copyright and assets
 

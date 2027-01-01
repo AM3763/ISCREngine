@@ -16,12 +16,16 @@ func _physics_process(delta: float) -> void:
 		_pick_dir()
 	velocity.x = _dir.x * 1.6
 	velocity.z = _dir.z * 1.6
-	velocity.y = 0.0
+	if not is_on_floor():
+		velocity.y -= 18.0 * delta
+	else:
+		velocity.y = 0.0
 	move_and_slide()
+	if _dir.length() > 0.1:
+		rotation.y = atan2(_dir.x, _dir.z)
 	var limit := 20.0
 	position.x = clampf(position.x, -limit, limit)
 	position.z = clampf(position.z, -limit, limit)
-	position.y = 0.05
 
 
 func _pick_dir() -> void:
